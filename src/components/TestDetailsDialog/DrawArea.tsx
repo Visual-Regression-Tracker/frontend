@@ -14,6 +14,7 @@ import { Box, CircularProgress, Stack } from "@mui/material";
 import { NoImagePlaceholder } from "./NoImageAvailable";
 import Konva from "konva";
 import { useWheelZoom } from "./useWheelZoom";
+import { useLayerResolution } from "./useLayerResolution";
 import { imageSurface } from "../../theme/tokens";
 import { TEST_ID } from "../../constants/locators";
 
@@ -89,6 +90,8 @@ export const DrawArea = ({
   const stageHeight = Math.max(image?.height ?? 0, underlayImage?.height ?? 0);
   const stageRef = useRef<Konva.Stage>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<Konva.Layer>(null);
+  useLayerResolution(layerRef, stageScale);
   const handleStageKeyDown = (event: ReactKeyboardEvent) => {
     if (!deleteIgnoreArea || isModifierKeyPressed(event)) {
       return;
@@ -192,7 +195,7 @@ export const DrawArea = ({
               transformOrigin: "top left",
             }}
           >
-            <Layer>
+            <Layer ref={layerRef}>
               {underlayImage && <Image image={underlayImage} />}
               <Image
                 image={image}

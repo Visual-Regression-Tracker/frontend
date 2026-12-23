@@ -104,6 +104,12 @@ export class ImagePanes extends PageObject {
     );
   }
 
+  canvasBitmapWidths(): Promise<number[]> {
+    return this.drawAreas.evaluateAll((panes) =>
+      panes.map((pane) => pane.querySelector("canvas")?.width ?? 0),
+    );
+  }
+
   private checkpointCanvasBox() {
     return boxOf(this.checkpointPane.locator("canvas").first());
   }
