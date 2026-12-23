@@ -131,6 +131,22 @@ test("keeps an area drawn at the edge of the image inside it", async ({
   expect(drawn.height).toBeGreaterThan(0);
 });
 
+test("draws an area on the fitted image where the pointer was", async ({
+  openProjectPage,
+  page,
+}) => {
+  const { toPage, details } = await openRunWith(page, openProjectPage, []);
+
+  await details.drawModeToggle.click();
+  await details.dragOnPage(toPage(200, 100), toPage(600, 400));
+
+  const [drawn] = await saveIgnoreAreas(page, details);
+  expect(drawn.x).toBeCloseTo(200, -1);
+  expect(drawn.y).toBeCloseTo(100, -1);
+  expect(drawn.width).toBeCloseTo(400, -1);
+  expect(drawn.height).toBeCloseTo(300, -1);
+});
+
 test("lets an area under the compared run's areas be selected and moved", async ({
   openProjectPage,
   page,

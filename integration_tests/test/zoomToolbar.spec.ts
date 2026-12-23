@@ -56,10 +56,11 @@ const openFitted = async (
 const expectWidth = async (
   details: Awaited<ReturnType<typeof openFitted>>["details"],
   width: number,
+  read = () => details.canvasWidths(),
 ) => {
   await expect
     .poll(async () => {
-      const widths = await details.canvasWidths();
+      const widths = await read();
 
       return widths.every((shown) => Math.abs(shown - width) < 1);
     })
@@ -73,6 +74,28 @@ test("fits the screenshots into their panes when it opens", async ({
 
   expect(fitted).toBeGreaterThan(0);
   expect(fitted).toBeLessThan(IMAGE_WIDTH);
+});
+
+test("draws the fitted screenshots at the resolution they are shown", async ({
+  openProjectPage,
+}) => {
+  const { details, fitted } = await openFitted(openProjectPage);
+
+  await expectWidth(details, fitted, () => details.canvasBitmapWidths());
+});
+
+test("does not enlarge the bitmaps when zoomed past the original size", async ({
+  openProjectPage,
+}) => {
+  const { details } = await openFitted(openProjectPage);
+
+  await details.originalSize.click();
+  await details.zoomIn.click();
+  await expectWidth(details, IMAGE_WIDTH * STEP);
+
+  await expect
+    .poll(() => details.canvasBitmapWidths())
+    .toEqual([IMAGE_WIDTH, IMAGE_WIDTH]);
 });
 
 test("zooms both panes in by a fifth", async ({ openProjectPage }) => {
